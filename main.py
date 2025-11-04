@@ -16,9 +16,9 @@ def detect_gesture(landmarks, handedness):
     fingers = []
     # Tips for index, middle, ring, pinky fingers
     tips = [mp_hands.HandLandmark.INDEX_FINGER_TIP, 
-            mp.hands.HandLandmark.MIDDLE_FINGER_TIP,
-            mp.hands.HandLandmark.RING_FINGER_TIP,
-            mp.hands.HandLandmark.PINKY_TIP]
+            mp_hands.HandLandmark.MIDDLE_FINGER_TIP, # Corrected: used mp_hands
+            mp_hands.HandLandmark.RING_FINGER_TIP,   # Corrected: used mp_hands
+            mp_hands.HandLandmark.PINKY_TIP]
     
     # Check if the four fingers are extended (tip above IP joint)
     for tip in tips:
@@ -27,9 +27,9 @@ def detect_gesture(landmarks, handedness):
         else:
             fingers.append(0) # Store 0 if bent
        
-    # Check for Thumb extension (more reliable check)
+    # Check for Thumb extension
     thumb_tip = landmarks.landmark[mp_hands.HandLandmark.THUMB_TIP]
-    thumb_cmc = landmarks.landmark[mp_hands.HandLandmark.THUMB_CMC] # Base of the thumb
+    thumb_cmc = landmarks.landmark[mp_hands.HandLandmark.THUMB_CMC] # Base of the thumb (More stable than THUMB_IP)
     
     # Thumb is open if the tip is outside the approximate vertical line of the CMC joint
     if (handedness.classification[0].label == 'Right' and thumb_tip.x < thumb_cmc.x) or \
@@ -55,7 +55,7 @@ last_scroll = p_time = 0
 
 print("Gesture scroll control starting... \n Open Palm to scroll up, Fist to scroll down. \n Press q to exit.")
 
-# Initialize the gesture variable before the loop
+# Initialize the gesture variable before the loop (using singular for display)
 current_gesture, handedness = "none", "Unknown"
 
 while cap.isOpened():
@@ -67,7 +67,6 @@ while cap.isOpened():
     img = cv2.flip(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), 1)
     results = hands.process(img)
     
-    # Use current_gesture for display, initialized to "none"
     current_gesture = "none"
     handedness = "Unknown" 
 
@@ -92,7 +91,7 @@ while cap.isOpened():
     fps = 1 / (time.time() - p_time) if time.time() - p_time > 0 else 0
     p_time = time.time()
     
-    # FIX: Changed 'gesture' to 'current_gesture'
+    # Correct variable name: using 'current_gesture'
     cv2.putText(img, f"FPS: {int(fps)} | Hand: {handedness} | Gesture: {current_gesture}",
             (10, 30),
             cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 0, 0), 2)
